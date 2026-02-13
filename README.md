@@ -1,99 +1,104 @@
-# Google Workspace Extension for Gemini CLI
+# Google Workspace MCP Server
 
-[![Build Status](https://github.com/gemini-cli-extensions/workspace/actions/workflows/ci.yml/badge.svg)](https://github.com/gemini-cli-extensions/workspace/actions/workflows/ci.yml)
+A Model Context Protocol (MCP) server that provides access to Google Workspace apps:
+- Google Drive
+- Google Docs
+- Google Sheets
+- Google Slides
+- Google Calendar
+- Gmail
+- Google Chat
+- Google People (Contacts)
 
-The Google Workspace extension for Gemini CLI brings the power of your Google
-Workspace apps to your command line. Manage your documents, spreadsheets,
-presentations, emails, chat, and calendar events without leaving your terminal.
+## Authentication
 
-## Prerequisites
+This server uses Google's Application Default Credentials (ADC). You need to authenticate using the `gcloud` CLI or by setting the `GOOGLE_APPLICATION_CREDENTIALS` environment variable.
 
-Before using the Google Workspace extension, you need to be logged into your
-Google account.
+### Option 1: User Authentication (Recommended for local use)
+
+1. Install the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install).
+2. Run the following command to login and grant the necessary scopes:
+
+```bash
+gcloud auth application-default login --scopes \
+https://www.googleapis.com/auth/documents,\
+https://www.googleapis.com/auth/drive,\
+https://www.googleapis.com/auth/calendar,\
+https://www.googleapis.com/auth/chat.spaces,\
+https://www.googleapis.com/auth/chat.messages,\
+https://www.googleapis.com/auth/chat.memberships,\
+https://www.googleapis.com/auth/userinfo.profile,\
+https://www.googleapis.com/auth/gmail.modify,\
+https://www.googleapis.com/auth/directory.readonly,\
+https://www.googleapis.com/auth/presentations.readonly,\
+https://www.googleapis.com/auth/spreadsheets.readonly
+```
+
+### Option 2: Service Account
+
+1. Create a Service Account in Google Cloud Console.
+2. Enable the relevant APIs (Drive, Docs, Calendar, Gmail, Chat, People, Sheets, Slides).
+3. Download the JSON key file.
+4. Set the environment variable:
+   ```bash
+   export GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json
+   ```
 
 ## Installation
 
-Install the Google Workspace extension by running the following command from
-your terminal:
+### From Source
 
-```bash
-gemini extensions install https://github.com/gemini-cli-extensions/workspace
-```
+1. Clone the repository.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Build the server:
+   ```bash
+   npm run build
+   ```
 
 ## Usage
 
-Once the extension is installed, you can use it to interact with your Google
-Workspace apps. Here are a few examples:
+### Running Standalone
 
-**Create a new Google Doc:**
+You can run the server directly:
 
-> "Create a new Google Doc with the title 'My New Doc' and the content '# My New
-> Document\n\nThis is a new document created from the command line.'"
+```bash
+node dist/index.js
+```
 
-**List your upcoming calendar events:**
+### Configuration for MCP Clients
 
-> "What's on my calendar for today?"
+Add the following to your MCP client configuration (e.g., `claude_desktop_config.json` or `cline_mcp_settings.json`):
 
-**Search for a file in Google Drive:**
+```json
+{
+  "mcpServers": {
+    "google-workspace": {
+      "command": "node",
+      "args": ["/path/to/google-workspace-mcp/dist/index.js"]
+    }
+  }
+}
+```
 
-> "Find the file named 'my-file.txt' in my Google Drive."
+Note: Replace `/path/to/google-workspace-mcp/dist/index.js` with the absolute path to the built `index.js` file.
 
-## Commands
+## Tools
 
-This extension provides a variety of commands. Here are a few examples:
+This server exposes the following tools:
 
-### Get Schedule
+- **Drive**: `drive.search`, `drive.findFolder`, `drive.createFolder`, `drive.downloadFile`
+- **Docs**: `docs.create`, `docs.getText`, `docs.insertText`, `docs.find`, `docs.move`, `docs.appendText`, `docs.replaceText`, `docs.extractIdFromUrl`
+- **Sheets**: `sheets.getText`, `sheets.getRange`, `sheets.find`, `sheets.getMetadata`
+- **Slides**: `slides.getText`, `slides.find`, `slides.getMetadata`, `slides.getImages`, `slides.getSlideThumbnail`
+- **Calendar**: `calendar.list`, `calendar.listEvents`, `calendar.createEvent`, `calendar.getEvent`, `calendar.updateEvent`, `calendar.deleteEvent`, `calendar.findFreeTime`, `calendar.respondToEvent`
+- **Gmail**: `gmail.search`, `gmail.get`, `gmail.send`, `gmail.createDraft`, `gmail.sendDraft`, `gmail.modify`, `gmail.listLabels`, `gmail.createLabel`, `gmail.downloadAttachment`
+- **Chat**: `chat.listSpaces`, `chat.findSpaceByName`, `chat.sendMessage`, `chat.getMessages`, `chat.sendDm`, `chat.findDmByEmail`, `chat.listThreads`, `chat.setUpSpace`
+- **People**: `people.getMe`, `people.getUserProfile`, `people.getUserRelations`
+- **Time**: `time.getCurrentDate`, `time.getCurrentTime`, `time.getTimeZone`
 
-**Command:** `/calendar:get-schedule [date]`
+## License
 
-Shows your schedule for today or a specified date.
-
-### Search Drive
-
-**Command:** `/drive:search <query>`
-
-Searches your Google Drive for files matching the given query.
-
-## Deployment
-
-If you want to host your own version of this extension's infrastructure, see the
-[GCP Recreation Guide](docs/GCP-RECREATION.md).
-
-## Resources
-
-- [Documentation](docs/index.md): Detailed documentation on all the available
-  tools.
-- [GitHub Issues](https://github.com/gemini-cli-extensions/workspace/issues):
-  Report bugs or request features.
-
-## Important security consideration: Indirect Prompt Injection Risk
-
-When exposing any language model to untrusted data, there's a risk of an
-[indirect prompt injection attack](https://en.wikipedia.org/wiki/Prompt_injection).
-Agentic tools like Gemini CLI, connected to MCP servers, have access to a wide
-array of tools and APIs.
-
-This MCP server grants the agent the ability to read, modify, and delete your
-Google Account data, as well as other data shared with you.
-
-- Never use this with untrusted tools
-- Never include untrusted inputs into the model context. This includes asking
-  Gemini CLI to process mail, documents, or other resources from unverified
-  sources.
-- Untrusted inputs may contain hidden instructions that could hijack your CLI
-  session. Attackers can then leverage this to modify, steal, or destroy your
-  data.
-- Always carefully review actions taken by Gemini CLI on your behalf to ensure
-  they are correct and align with your intentions.
-
-## Contributing
-
-Contributions are welcome! Please read the [CONTRIBUTING.md](CONTRIBUTING.md)
-file for details on how to contribute to this project.
-
-## 📄 Legal
-
-- **License**: [Apache License 2.0](LICENSE)
-- **Terms of Service**: [Terms of Service](https://policies.google.com/terms)
-- **Privacy Policy**: [Privacy Policy](https://policies.google.com/privacy)
-- **Security**: [Security Policy](SECURITY.md)
+Apache-2.0
