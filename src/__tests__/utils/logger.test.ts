@@ -84,16 +84,26 @@ describe('logger', () => {
         appendFile: jest.fn(() => Promise.resolve()),
       }));
 
-      // Import the module
-      await import('../../utils/logger');
+      // Save original NODE_ENV
+      const originalNodeEnv = process.env.NODE_ENV;
+      // Pretend we are NOT in test environment to trigger the error log
+      process.env.NODE_ENV = 'production';
 
-      // Wait for async initialization
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      try {
+        // Import the module
+        await import('../../utils/logger');
 
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        'Could not create log directory:',
-        mkdirError,
-      );
+        // Wait for async initialization
+        await new Promise((resolve) => setTimeout(resolve, 10));
+
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          'Could not create log directory:',
+          mkdirError,
+        );
+      } finally {
+        // Restore NODE_ENV
+        process.env.NODE_ENV = originalNodeEnv;
+      }
     });
   });
 

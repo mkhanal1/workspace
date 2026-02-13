@@ -10,17 +10,19 @@ import { PROJECT_ROOT } from './paths';
 
 const logFilePath = path.join(PROJECT_ROOT, 'logs', 'server.log');
 
-async function ensureLogDirectoryExists() {
+// Ensure the directory exists when the module is loaded.
+(async () => {
   try {
     await fs.mkdir(path.dirname(logFilePath), { recursive: true });
   } catch (error) {
     // If we can't create the log directory, log to console as a fallback.
-    console.error('Could not create log directory:', error);
+    // In CI environments or restrictive containers, this might fail.
+    // We swallow the error to prevent crashing, as logging is secondary.
+    if (process.env.NODE_ENV !== 'test') {
+      console.error('Could not create log directory:', error);
+    }
   }
-}
-
-// Ensure the directory exists when the module is loaded.
-ensureLogDirectoryExists();
+})();
 
 let isLoggingEnabled = false;
 
