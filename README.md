@@ -44,28 +44,18 @@ https://www.googleapis.com/auth/spreadsheets.readonly
    export GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json
    ```
 
-## Installation
+## Installation & Usage
 
-### From Source
-
-1. Clone the repository.
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Build the server:
-   ```bash
-   npm run build
-   ```
-
-## Usage
+This project uses `uv` for dependency management.
 
 ### Running Standalone
 
-You can run the server directly:
-
 ```bash
-node dist/index.js
+# Install uv if you haven't already
+pip install uv
+
+# Run the server
+uv run google-workspace-mcp
 ```
 
 ### Configuration for MCP Clients
@@ -76,28 +66,31 @@ Add the following to your MCP client configuration (e.g., `claude_desktop_config
 {
   "mcpServers": {
     "google-workspace": {
-      "command": "node",
-      "args": ["/path/to/google-workspace-mcp/dist/index.js"]
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/path/to/google-workspace-mcp",
+        "run",
+        "google-workspace-mcp"
+      ]
     }
   }
 }
 ```
 
-Note: Replace `/path/to/google-workspace-mcp/dist/index.js` with the absolute path to the built `index.js` file.
-
 ## Tools
 
 This server exposes the following tools:
 
-- **Drive**: `drive.search`, `drive.findFolder`, `drive.createFolder`, `drive.downloadFile`
-- **Docs**: `docs.create`, `docs.getText`, `docs.insertText`, `docs.find`, `docs.move`, `docs.appendText`, `docs.replaceText`, `docs.extractIdFromUrl`
-- **Sheets**: `sheets.getText`, `sheets.getRange`, `sheets.find`, `sheets.getMetadata`
-- **Slides**: `slides.getText`, `slides.find`, `slides.getMetadata`, `slides.getImages`, `slides.getSlideThumbnail`
-- **Calendar**: `calendar.list`, `calendar.listEvents`, `calendar.createEvent`, `calendar.getEvent`, `calendar.updateEvent`, `calendar.deleteEvent`, `calendar.findFreeTime`, `calendar.respondToEvent`
-- **Gmail**: `gmail.search`, `gmail.get`, `gmail.send`, `gmail.createDraft`, `gmail.sendDraft`, `gmail.modify`, `gmail.listLabels`, `gmail.createLabel`, `gmail.downloadAttachment`
-- **Chat**: `chat.listSpaces`, `chat.findSpaceByName`, `chat.sendMessage`, `chat.getMessages`, `chat.sendDm`, `chat.findDmByEmail`, `chat.listThreads`, `chat.setUpSpace`
-- **People**: `people.getMe`, `people.getUserProfile`, `people.getUserRelations`
-- **Time**: `time.getCurrentDate`, `time.getCurrentTime`, `time.getTimeZone`
+- **Drive**: `drive_search`, `drive_find_folder`, `drive_create_folder`, `drive_download_file`
+- **Docs**: `docs_create`, `docs_get_text`, `docs_insert_text`
+- **Sheets**: `sheets_get_text`, `sheets_get_range`
+- **Slides**: `slides_get_text`
+- **Calendar**: `calendar_list`, `calendar_list_events`, `calendar_create_event`
+- **Gmail**: `gmail_search`, `gmail_get_message`, `gmail_send_email`
+- **Chat**: `chat_list_spaces`, `chat_send_message`
+- **People**: `people_get_me`
+- **Time**: `time_get_current_date`, `time_get_current_time`, `time_get_timezone`
 
 ## License
 
